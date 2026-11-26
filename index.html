@@ -140,11 +140,10 @@ textarea{min-height:70px;resize:vertical}
     <label class="f">Type<select id="fType"><option value="work">Work block</option><option value="due">Deadline</option><option value="exam">Exam / presentation</option><option value="fixed">Class / meeting / shift</option></select></label></div>
     <label class="f">Date<input type="date" id="fDate"></label>
     <div class="f2"><label class="f">Start<input type="time" id="fStart" step="900"></label><label class="f">End<input type="time" id="fEnd" step="900"></label></div>
-    <div style="border:1px solid var(--line);border-radius:10px;padding:12px 12px 2px;margin-bottom:12px;background:var(--panel)"><label class="f" style="color:var(--ink);font-weight:600;font-size:15px">Reflection<textarea id="fRefl" style="min-height:110px" placeholder="What you actually did, what got left, anything blocking you."></textarea></label>
-    <label class="f" style="max-width:220px">Time actually spent (hours)<input type="number" id="fActual" min="0" step="0.25"></label></div>
     <label class="f">Details<textarea id="fNotes" style="min-height:130px"></textarea></label>
     <div class="links" id="fLinkView"></div>
     <label class="f">Links (one per line: label | https://…)<textarea id="fLinks" style="min-height:60px"></textarea></label>
+    <label class="f">Reflection (what I did)<textarea id="fRefl" style="min-height:90px" placeholder="What you actually did, what got left, anything blocking you."></textarea></label>
     <label class="ck"><input type="checkbox" id="fDone"> Done</label>
     <div class="acts"><button type="button" class="btn del" id="fDel">Delete</button><button type="button" class="btn" id="fCancel">Cancel</button><button type="submit" class="btn on" id="fSave">Save</button></div>
   </form></dialog>
@@ -249,9 +248,9 @@ function render(){meter();document.querySelectorAll("#views .btn").forEach(b=>b.
   else if(view==="month"){r=`${["January","February","March","April","May","June","July","August","September","October","November","December"][cur.getMonth()]} ${cur.getFullYear()}`;v.innerHTML=month()}
   else if(view==="agenda"){r="Upcoming";v.innerHTML=agenda()}else if(view==="reflect"){r="Daily reflection";v.innerHTML=reflect()}else{r="Hours planned";v.innerHTML=load()}
   $("range").textContent=r;v.scrollTop=st;if(!render.did&&(view==="week"||view==="day")){v.scrollTop=PX*1.5;render.did=1}}
-function open(e,isNew){$("dTitle").textContent=isNew?"New event":"Edit event";$("fTitle").value=e.title;$("fCls").value=e.cls;$("fType").value=e.type;$("fDate").value=e.start.slice(0,10);$("fStart").value=e.start.slice(11,16);$("fEnd").value=e.end.slice(11,16);$("fNotes").value=e.notes||"";$("fLinks").value=(e.links||[]).map(l=>l.label+" | "+l.url).join("\n");$("fLinkView").innerHTML=linksHTML(e.links);$("fDone").checked=!!e.done;$("fRefl").value=e.reflection||"";$("fActual").value=e.actual??"";$("fDel").style.display=isNew?"none":"";$("dlg").dataset.id=e.id;$("dlg").dataset.isnew=isNew?"1":"";$("dlg").showModal();$("fTitle").focus()}
+function open(e,isNew){$("dTitle").textContent=isNew?"New event":"Edit event";$("fTitle").value=e.title;$("fCls").value=e.cls;$("fType").value=e.type;$("fDate").value=e.start.slice(0,10);$("fStart").value=e.start.slice(11,16);$("fEnd").value=e.end.slice(11,16);$("fNotes").value=e.notes||"";$("fLinks").value=(e.links||[]).map(l=>l.label+" | "+l.url).join("\n");$("fLinkView").innerHTML=linksHTML(e.links);$("fDone").checked=!!e.done;$("fRefl").value=e.reflection||"";$("fDel").style.display=isNew?"none":"";$("dlg").dataset.id=e.id;$("dlg").dataset.isnew=isNew?"1":"";$("dlg").showModal();$("fTitle").focus()}
 $("frm").addEventListener("submit",ev=>{ev.preventDefault();const d=$("dlg"),id=d.dataset.id;const dt=$("fDate").value;let s=$("fStart").value||"09:00",en=$("fEnd").value||s;let ed=dt;if(en<=s){if(s>="18:00"&&en<="03:00")ed=ymd(addD(P(dt+"T12:00"),1));else{const[h,m]=s.split(":").map(Number);en=p2(Math.min(23,h+1))+":"+p2(m)}}
-  snapshot();const obj={id,title:$("fTitle").value.trim()||"Untitled",cls:$("fCls").value,type:$("fType").value,start:dt+"T"+s,end:ed+"T"+en,notes:$("fNotes").value,links:parseLinks($("fLinks").value),reflection:$("fRefl").value,actual:$("fActual").value,done:$("fDone").checked};
+  snapshot();const obj={id,title:$("fTitle").value.trim()||"Untitled",cls:$("fCls").value,type:$("fType").value,start:dt+"T"+s,end:ed+"T"+en,notes:$("fNotes").value,links:parseLinks($("fLinks").value),reflection:$("fRefl").value,done:$("fDone").checked};
   const ex=S.events.find(e=>e.id===id);if(ex)Object.assign(ex,obj);else S.events.push({...obj,task:""});d.close();changed(d.dataset.isnew?"Event added":"Event saved")});
 $("fCancel").onclick=()=>$("dlg").close();
 $("fDel").onclick=()=>{const id=$("dlg").dataset.id;snapshot();S.events=S.events.filter(e=>e.id!==id);$("dlg").close();changed("Event deleted")};
